@@ -95,7 +95,7 @@ export default function Leaderboard({
         </strong>
         <small>
           This demo counts a matching title in the same neighbourhood once.
-          Session points reset on refresh.
+          Your points follow the reports recorded in this tab.
         </small>
       </div>
     </section>

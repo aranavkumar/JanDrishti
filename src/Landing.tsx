@@ -149,6 +149,7 @@ export default function Landing({
             <Mark />
             JanDrishti
           </div>
+          <a className="citizenReturn" href="/officer/" target="_blank" rel="noopener noreferrer">Officer portal <ArrowRight size={15}/></a>
           <span className="landingLocation">
             <MapPin size={15} />
             New Delhi

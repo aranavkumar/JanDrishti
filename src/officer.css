@@ -1,0 +1,55 @@
+.mapLink { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:650; color:#225b50; text-decoration:underline; text-underline-offset:3px; }
+.officer .bar { min-height:68px; height:auto; flex-wrap:wrap; gap:20px; padding-block:14px; }
+.officerRole,.citizenReturn,.syncState,.caseMeta,.caseLocation,.caseTop { display:flex; align-items:center; gap:8px; }
+.officerRole { font-size:13px; border-left:1px solid #72908b; padding-left:20px; }
+.citizenReturn { margin-left:auto; font-size:13px; }
+.officerTitle { display:flex; align-items:center; justify-content:space-between; gap:15px; }
+.officerTitle h1 { font-size:clamp(45px,5vw,70px); letter-spacing:-2.5px; margin:12px 0 26px; }
+.syncState { font-size:12px; color:#365e52; }
+.syncState i { width:7px; height:7px; border-radius:50%; background:#477b60; }
+.syncState i.offline { background:#a24d27; }
+.officerStats { display:grid; grid-template-columns:repeat(4,1fr); margin:0 0 23px; background:#edf0e6; border:1px solid #d5dbcd; border-radius:8px; padding:18px 0; }
+.officerStats > div { display:grid; grid-template-columns:23px 1fr; align-items:center; gap:2px 14px; padding-inline:clamp(12px,2.3vw,36px); }
+.officerStats > div + div { border-left:1px solid #cad2c2; }
+.officerStats svg { color:#4e7465; grid-row:span 2; }
+.officerStats strong { font:34px Georgia,serif; }
+.officerStats span { font-size:12px; }
+.officerDesk { display:grid; grid-template-columns:minmax(290px,.9fr) minmax(0,1.35fr); gap:20px; align-items:start; padding-bottom:40px; }
+.queueFilters { display:flex; flex-wrap:wrap; gap:6px; padding:0 18px 16px; }
+.queueFilters .search { min-width:145px; }
+.queueFilters input,.queueFilters select { font-size:12px; }
+.queueRows { max-height:70vh; overflow:auto; }
+.queueRow { width:100%; display:flex; gap:12px; align-items:center; text-align:left; padding:15px 18px; border-top:1px solid var(--rule); }
+.queueRow[aria-pressed=true] { background:#ebf1e7; box-shadow:inset 3px 0 #30695a; }
+.queueText { display:grid; flex:1; min-width:0; gap:5px; }
+.queueText strong { font-size:14px; overflow-wrap:anywhere; }
+.queueText small,.caseId { font:11px ui-monospace,monospace; letter-spacing:.4px; }
+.caseFile,.accessPanel { padding:clamp(18px,2.4vw,35px); overflow-wrap:anywhere; }
+.caseTop { justify-content:space-between; margin-bottom:15px; }
+.caseFile h2 { font-size:clamp(28px,2.8vw,42px); }
+.caseMeta { margin:10px 0; color:var(--muted); font-size:13px; }
+.caseMeta .cat { width:24px; height:24px; border-radius:5px; }
+.caseMeta svg { width:15px; }
+.caseFile > p,.caseFile dd { font-size:14px; line-height:1.55; }
+.casePhoto { display:block; height:auto; max-height:235px; width:100%; object-fit:contain; background:#efefe6; border-radius:7px; margin-bottom:16px; }
+.caseLocation { align-items:flex-start; background:#edf2e7; border:1px solid #d9e1d1; padding:14px; border-radius:7px; }
+.caseLocation > svg { flex:none; }
+.caseLocation > div { display:grid; gap:5px; }
+.caseLocation strong { font-size:14px; }
+.caseLocation small,.saveNotice { font-size:12px; }
+.caseFile dt { font-size:12px; font-weight:700; margin-top:15px; color:var(--muted); }
+.caseFile dd { margin:3px 0 0; }
+.caseFile .primary { margin-top:20px; }
+.saveNotice:not(:empty) { margin-top:12px; }
+.accessPanel { max-width:500px; }
+.accessPanel h2,.accessPanel label,.accessPanel button { margin-top:12px; }
+.accessPanel input { display:block; padding:10px; width:100%; }
+@media(max-width:740px) {
+  .officer .bar { gap:9px; }
+  .officerRole { font-size:11px; padding-left:9px; }
+  .citizenReturn { font-size:12px; }
+  .officerStats { grid-template-columns:1fr 1fr; row-gap:18px; }
+  .officerStats > div:nth-child(3) { border:0; }
+  .officerDesk { grid-template-columns:1fr; }
+  .queueRows { max-height:300px; }
+}

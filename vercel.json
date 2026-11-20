@@ -1,0 +1,10 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "regions": ["iad1"],
+  "rewrites": [
+    { "source": "/api/reports", "destination": "/api/report-register" },
+    { "source": "/api/reports/:path*", "destination": "/api/report-register?reportPath=:path*" }
+  ]
+}

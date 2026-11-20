@@ -1,0 +1,4 @@
+.env*
+.jandrishti/
+generated_images/
+presentation-output/

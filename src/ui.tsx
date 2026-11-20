@@ -95,7 +95,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      onCancel={close}
+      onCancel={event => { event.preventDefault(); close(); }}
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -170,12 +170,12 @@ export function CityMap({
       <span className="mapLabel" style={{ left: "64%", top: "57%" }}>
         INDIA GATE
       </span>
-      {issues.map((i, n) => (
+      {issues.filter((i) => i.point).map((i, n) => (
         <button
           key={i.id}
           aria-label={"View " + i.title}
           onClick={() => onOpen(i)}
-          style={{ left: i.point[0] + "%", top: i.point[1] + "%" }}
+          style={{ left: i.point![0] + "%", top: i.point![1] + "%" }}
           className={"pin pin" + (n % 3)}
         >
           <MapPin size={20} fill="currentColor" />

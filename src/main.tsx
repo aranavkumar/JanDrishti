@@ -15,15 +15,20 @@ import {
   Check,
   UsersRound,
   ClipboardList,
+  Phone,
 } from "lucide-react";
-import { samples, stages, areas, type Issue } from "./data";
+import { samples, stages, areas, type Issue, type ReportDraft } from "./data";
 import { CityMap, Dialog, Mark, Row, Status } from "./ui";
 import Report from "./Report";
+import CallAgent from "./CallAgent";
 import Landing, { ProfileForm, usePhotoUrl } from "./Landing";
 import Services from "./Services";
 import Leaderboard from "./Leaderboard";
+import "./officer.css";
+import MapLink from "./MapLink";
+import { request, useReports } from "./reportService";
 import "./style.css";
-const pages = ["Overview", "Community", "Services", "My reports"];
+const pages = ["Overview", "Community", "Services", "My reports", "Call agent"];
 const current = () =>
   pages.find(
     (x) => x.toLowerCase().replace(" ", "-") === location.hash.slice(1),
@@ -31,8 +36,8 @@ const current = () =>
 function App() {
   const [page, Page] = useState(current),
     [modal, M] = useState(""),
-    [selected, Sel] = useState<Issue | null>(null),
-    [mine, SetMine] = useState<Issue[]>([]),
+    [opened, Sel] = useState<Issue | null>(null),
+    [mineIds, setMineIds] = useState<string[]>(() => JSON.parse(sessionStorage.getItem("jd-mine") || "[]")),
     [supported, Support] = useState<string[]>([]),
     [name, Name] = useState(""),
     [photo, setPhoto] = useState<File | null>(null),
@@ -41,7 +46,22 @@ function App() {
     [place, Place] = useState("All areas"),
     [topic, Topic] = useState("");
   const avatar = usePhotoUrl(photo);
-  const issues = [...mine, ...samples];
+  const store = useReports(!!name);
+  const issues = store.issues;
+  const mine = issues.filter(issue => mineIds.includes(issue.id));
+  const selected = issues.find(issue => issue.id === opened?.id) ?? opened;
+  async function submit(draft: ReportDraft, requestId: string) {
+    const issue = await request<Issue>("", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({...draft, requestId}),
+    });
+    store.remember(issue);
+    setMineIds(previous => {
+      const next = Array.from(new Set([...previous,issue.id]));
+      sessionStorage.setItem("jd-mine",JSON.stringify(next));
+      return next;
+    });
+    return issue;
+  }
   useEffect(() => {
     const change = () => {
       Page(current());
@@ -118,7 +138,7 @@ function App() {
           </a>
           <nav aria-label="Citizen navigation">{links}</nav>
           <div className="topActions">
-            <button className="signOut" onClick={() => location.replace(location.pathname + location.search)}>Sign out</button>
+            <button className="signOut" onClick={() => {sessionStorage.removeItem("jd-mine");location.replace(location.pathname + location.search);}}>Sign out</button>
             <button
               className="profile"
               aria-label="Demo profile"
@@ -141,7 +161,10 @@ function App() {
             <MapPin size={13} /> NEW DELHI EDITION
           </span>
         </div>
-        {page === "Services" ? (
+        {store.error && <div className="notice" role="alert">{store.error}<button className="textBtn" onClick={store.refresh}>Retry</button></div>}
+        {page === "Call agent" ? (
+          <CallAgent issues={issues} save={async (draft,requestId) => (await submit(draft,requestId)).id} support={(id) => Support(previous => previous.includes(id) ? previous : [...previous, id])} />
+        ) : page === "Services" ? (
           <Services />
         ) : page === "Overview" ? (
           <>
@@ -189,7 +212,7 @@ function App() {
               <div className="pulseTitle">
                 <Activity size={18} />
                 <span>JanDrishti</span>
-                <small>Demo snapshot</small>
+                <small>Report register</small>
               </div>
               {[
                 [ClipboardList, issues.length, "issues recorded"],
@@ -200,7 +223,7 @@ function App() {
                   ).length,
                   "being addressed",
                 ],
-                [CheckCheck, 1, "verified resolved"],
+                [CheckCheck, issues.filter(i => i.status === "Verified resolved").length, "verified resolved"],
               ].map(([Icon, n, s]) => {
                 const I = Icon as typeof Layers;
                 return (
@@ -241,7 +264,7 @@ function App() {
                     <ArrowUpRight size={18} />
                   </button>
                 </div>
-                <CityMap issues={samples} onOpen={open} />
+                <CityMap issues={issues} onOpen={open} />
               </div>
             </section>
           </>
@@ -369,7 +392,9 @@ function App() {
           </button>
         </div>
       </main>
+      {page !== "Call agent" && <button className="callLauncher primary" onClick={() => nav("Call agent")} aria-label="Call JanDrishti · जनदृष्टि से बात करें"><Phone size={21} /><span>बात करें · Call</span></button>}
       <footer>
+        <a className="textBtn" href="/officer/" target="_blank" rel="noopener noreferrer">Officer portal <ArrowUpRight size={14}/></a>
         <div>
           <Mark />
           <b>JanDrishti</b>
@@ -380,7 +405,7 @@ function App() {
         </span>
         <small>
           <i />{" "}
-          {page === "Services" ? "Government records" : "Illustrative data"}
+          {page === "Services" ? "Government records" : "Shared report register"}
         </small>
       </footer>
       {modal === "entry" && (
@@ -400,12 +425,11 @@ function App() {
       {modal === "report" && (
         <Report
           close={() => M("")}
-          join={() => open(samples[0])}
-          save={(d) => {
-            const i = { ...d, id: "DEMO-" + (mine.length + 1) };
-            SetMine([i, ...mine]);
+          join={() => open(issues.find(i => i.id === samples[0].id) ?? samples[0])}
+          save={async (draft,requestId) => {
+            const issue = await submit(draft,requestId);
             nav("My reports");
-            open(i);
+            open(issue);
           }}
         />
       )}
@@ -421,15 +445,17 @@ function App() {
             <img
               className="evidence"
               src={selected.photo}
-              alt="Illustrative road surface damage"
+              alt={selected.title}
             />
           )}
+          <MapLink {...selected}/>
           <p>{selected.description}</p>
           <aside>
             <strong>Community impact</strong>
             <p>{selected.impact}</p>
             <small>Responsible team · {selected.team}</small>
           </aside>
+          {selected.officerNote && <aside><strong>Officer update</strong><p>{selected.officerNote}</p></aside>}
           <h3>Issue timeline</h3>
           <ol className="timeline">
             {stages.map((s, n) => (
@@ -471,7 +497,7 @@ function App() {
             )}
           </div>
           <small>
-            Illustrative record · demo activity stays in this session.
+            {selected.sample ? "Illustrative sample record" : "Recorded in the JanDrishti officer queue"}
           </small>
         </Dialog>
       )}
@@ -494,7 +520,7 @@ function App() {
               <strong>{topic}</strong>
               <p>
                 {topic.startsWith("Reporting")
-                  ? "Start with a clear photo. You can try the sample, edit the suggested details, then review everything before creating a demo record."
+                  ? "Start with a clear photo. You can try the sample, edit the suggested details, then review everything before submitting your report."
                   : "Open My reports to find issues you created or supported. Select one to see its team and progress through verification."}
               </p>
               <button
@@ -515,4 +541,5 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+if (location.hash === "#officer") location.replace("/officer/");
+else createRoot(document.getElementById("root")!).render(<App />);
